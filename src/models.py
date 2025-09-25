@@ -1,6 +1,6 @@
 """
 MODR Models Module
-Handles model initialization and configuration
+Handles model initialization and configuration with support for multiple providers
 """
 
 from typing import Dict, Any, Optional
@@ -24,6 +24,16 @@ def get_model(model_type: str = 'default', **kwargs):
     
     # Merge with any additional kwargs
     final_config = {**model_config, **kwargs}
+    
+    # Set the appropriate API key based on model provider
+    if 'model' in final_config:
+        model_name = final_config['model']
+        if model_name.startswith('google_genai:'):
+            final_config['google_api_key'] = config.google_api_key
+        elif model_name.startswith('openai:'):
+            final_config['openai_api_key'] = config.openai_api_key
+        elif model_name.startswith('anthropic:'):
+            final_config['anthropic_api_key'] = config.anthropic_api_key
     
     # Initialize and return the model
     return init_chat_model(**final_config)

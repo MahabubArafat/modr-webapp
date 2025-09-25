@@ -26,13 +26,14 @@ class MODRConfig:
         self.openai_api_key = os.getenv('OPENAI_API_KEY')
         self.tavily_api_key = os.getenv('TAVILY_API_KEY')
         self.anthropic_api_key = os.getenv('ANTHROPIC_API_KEY')
+        self.google_api_key = os.getenv('GOOGLE_API_KEY')
         
-        # Model Configuration
-        self.default_model = os.getenv('MODR_DEFAULT_MODEL', 'openai:gpt-4o')
-        self.summarization_model = os.getenv('MODR_SUMMARIZATION_MODEL', 'openai:gpt-4o-mini')
-        self.writer_model = os.getenv('MODR_WRITER_MODEL', 'openai:gpt-4o')
-        self.compress_model = os.getenv('MODR_COMPRESS_MODEL', 'openai:gpt-4o')
-        self.supervisor_model = os.getenv('MODR_SUPERVISOR_MODEL', 'openai:gpt-4o')
+        # Model Configuration - Using Gemini 2.0 Flash
+        self.default_model = os.getenv('MODR_DEFAULT_MODEL', 'google_genai:gemini-2.0-flash-exp')
+        self.summarization_model = os.getenv('MODR_SUMMARIZATION_MODEL', 'google_genai:gemini-2.0-flash-exp')
+        self.writer_model = os.getenv('MODR_WRITER_MODEL', 'google_genai:gemini-2.0-flash-exp')
+        self.compress_model = os.getenv('MODR_COMPRESS_MODEL', 'google_genai:gemini-2.0-flash-exp')
+        self.supervisor_model = os.getenv('MODR_SUPERVISOR_MODEL', 'google_genai:gemini-2.0-flash-exp')
         
         # Model Parameters
         self.default_temperature = float(os.getenv('MODR_DEFAULT_TEMPERATURE', '0.0'))
@@ -75,9 +76,9 @@ class MODRConfig:
             'errors': []
         }
         
-        # Check required API keys
-        if not self.openai_api_key or self.openai_api_key == 'your_openai_api_key_here':
-            validation_results['errors'].append('OpenAI API key is required')
+        # Check required API keys - now Google API key is primary
+        if not self.google_api_key or self.google_api_key == 'your_google_api_key_here':
+            validation_results['errors'].append('Google API key is required for Gemini models')
             validation_results['valid'] = False
         
         if not self.tavily_api_key or self.tavily_api_key == 'your_tavily_api_key_here':
@@ -85,6 +86,9 @@ class MODRConfig:
             validation_results['valid'] = False
         
         # Check optional configurations
+        if not self.openai_api_key:
+            validation_results['warnings'].append('OpenAI API key not set (GPT models will not be available)')
+            
         if not self.anthropic_api_key:
             validation_results['warnings'].append('Anthropic API key not set (Claude models will not be available)')
         
